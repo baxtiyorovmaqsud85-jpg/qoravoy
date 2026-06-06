@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surpriz ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #ffeef8;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
+
+        .stage {
+            position: relative;
+            text-align: center;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 1. Odamcha animatsiyasi */
+        .emoji-man {
+            font-size: 80px;
+            position: absolute;
+            animation: man-appear 2s forwards ease-in-out;
+        }
+
+        @keyframes man-appear {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            90% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; display: none; }
+        }
+
+        /* 2. Buuv yozuvi */
+        .buuv-text {
+            font-size: 60px;
+            font-weight: bold;
+            color: #d63384;
+            position: absolute;
+            opacity: 0;
+            animation: buuv-appear 1.5s 2s forwards ease-in-out;
+        }
+
+        @keyframes buuv-appear {
+            0% { transform: scale(0); opacity: 0; }
+            30% { transform: scale(1.3); opacity: 1; }
+            80% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* 3. Portlaydigan kichik yurakchalar */
+        .mini-heart {
+            position: absolute;
+            color: #ff4757;
+            font-size: 20px;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* 4. Alohida urib turadigan katta yurak */
+        .big-heart {
+            font-size: 120px;
+            color: #ff4757;
+            opacity: 0;
+            transform: scale(0);
+            display: none;
+        }
+
+        /* Portlashdan keyin yurak paydo bo'lishi va urishi (Beating) */
+        .heart-active {
+            display: block;
+            animation: heart-pop 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                       beat 1.2s infinite 0.5s ease-in-out;
+        }
+
+        @keyframes heart-pop {
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,71,87,0.4)); }
+            50% { transform: scale(1.15); filter: drop-shadow(0 0 20px rgba(255,71,87,0.8)); }
+        }
+
+        /* 5. Yurak tagidan chiqadigan matn */
+        .love-text {
+            font-size: 45px;
+            font-weight: bold;
+            color: #ff4757;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .text-active {
+            animation: text-up 1.5s forwards ease-out;
+        }
+
+        @keyframes text-up {
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stage">
+        <div class="emoji-man">🚶‍♂️</div>
+
+        <div class="buuv-text">Buuv!</div>
+
+        <div class="big-heart" id="mainHeart">❤️</div>
+
+        <div class="love-text" id="loveText">I Love You</div>
+    </div>
+
+    <script>
+        const mainHeart = document.getElementById('mainHeart');
+        const loveText = document.getElementById('loveText');
+
+        // Effektlar zanjiri boshlanishi (3.5-soniyada portlash bo'ladi)
+        setTimeout(() => {
+            createExplosion();
+        }, 3500);
+
+        function createExplosion() {
+            const totalHearts = 40;
+            const stage = document.querySelector('.stage');
+
+            for (let i = 0; i < totalHearts; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('mini-heart');
+                heart.innerHTML = '❤️';
+
+                // Barcha kichik yuraklar markazdan boshlaydi
+                heart.style.left = '50%';
+                heart.style.top = '50%';
+                heart.style.transform = 'translate(-50%, -50%)';
+                stage.appendChild(heart);
+
+                // Tasodifiy burchak va masofa (portlash effekti)
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 100 + Math.random() * 200; 
+                const targetX = Math.cos(angle) * distance;
+                const targetY = Math.sin(angle) * distance;
+
+                // Portlash harakati
+                setTimeout(() => {
+                    heart.style.transition = 'all 1s cubic-bezier(0.1, 0.8, 0.3, 1)';
+                    heart.style.opacity = '1';
+                    heart.style.left = `calc(50% + ${targetX}px)`;
+                    heart.style.top = `calc(50% + ${targetY}px)`;
+                    heart.style.transform = `translate(-50%, -50%) scale(${0.5 + Math.random()})`;
+                }, 50);
+
+                // Tarqalgandan keyin mayda yuraklar yo'qoladi
+                setTimeout(() => {
+                    heart.style.transition = 'opacity 0.5s';
+                    heart.style.opacity = '0';
+                    setTimeout(() => heart.remove(), 500);
+                }, 1000);
+            }
+
+            // Portlash tugashi bilan (0.6 soniyadan keyin) o'rtada Katta urib turgan yurak chiqadi
+            setTimeout(() => {
+                mainHeart.classList.add('heart-active');
+            }, 600);
+
+            // Katta yurak chiqqandan keyin (1 soniya o'tib) uning tagidan "I Love You" ko'tariladi
+            setTimeout(() => {
+                loveText.classList.add('text-active');
+            }, 1200);
+        }
+    </script>
+
+</body>
+</html>
